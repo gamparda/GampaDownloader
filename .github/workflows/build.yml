@@ -9,11 +9,11 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install deps
         run: |
@@ -35,13 +35,15 @@ jobs:
       - name: Build onefile exe
         shell: pwsh
         run: |
+          $deno = (Get-Command deno.exe).Source
           pyinstaller --onefile --windowed main.py `
             --name "YouTubeDownloader" `
             --add-binary "ffmpeg.exe;." `
-            --add-binary "ffprobe.exe;."
+            --add-binary "ffprobe.exe;." `
+            --add-binary "$deno;." `
             --add-data "yt_dlp_plugins;yt_dlp_plugins"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: YouTubeDownloader-windows
           path: dist/YouTubeDownloader.exe
